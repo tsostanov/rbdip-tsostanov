@@ -33,7 +33,7 @@ class NormalizedOrderTest extends AbstractIntegrationTest {
         assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM orders", Long.class)).isEqualTo(2);
         assertThat(jdbcTemplate.queryForObject("SELECT count(DISTINCT customer_id) FROM orders", Long.class))
                 .isEqualTo(1);
-        Customer customer = customerRepository.findByFullNameAndAddressAndPhone("Anna", "Moscow", null)
+        Customer customer = customerRepository.findByFirstNameAndLastNameAndAddressAndPhone("Anna", "", "Moscow", null)
                 .orElseThrow();
         assertThat(jdbcTemplate.queryForList("SELECT customer_id FROM orders", Long.class))
                 .containsOnly(customer.getId());

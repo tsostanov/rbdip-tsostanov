@@ -122,6 +122,6 @@ class NormalizationMigrationTest {
     }
 
     private org.flywaydb.core.api.output.MigrateResult migrate() {
-        return Flyway.configure().dataSource(dataSource).load().migrate();
+        return Flyway.configure().dataSource(dataSource).target("2").load().migrate();
     }
 }

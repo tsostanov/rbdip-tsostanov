@@ -23,10 +23,10 @@ public class OrderWriter {
     }
 
     public Order save(CreateOrderRequest request, List<PreparedOrderItem> items) {
-        Customer customer = customerRepository.findByFullNameAndAddressAndPhone(
-                request.customerFullName(), request.customerAddress(), request.customerPhone())
-                .orElseGet(() -> customerRepository.save(new Customer(
-                        request.customerFullName(), request.customerAddress(), request.customerPhone())));
+        Customer contact = new Customer(request.customerFullName(), request.customerAddress(), request.customerPhone());
+        Customer customer = customerRepository.findByFirstNameAndLastNameAndAddressAndPhone(
+                contact.getFirstName(), contact.getLastName(), contact.getAddress(), contact.getPhone())
+                .orElseGet(() -> customerRepository.save(contact));
         Order order = orderRepository.save(new Order(customer, NEW_ORDER_STATUS));
         for (PreparedOrderItem item : items) {
             orderItemRepository.save(new OrderItem(

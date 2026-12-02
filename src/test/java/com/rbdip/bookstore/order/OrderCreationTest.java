@@ -84,7 +84,7 @@ class OrderCreationTest extends AbstractIntegrationTest {
                 "SELECT p.price FROM order_items i JOIN products p ON p.id = i.product_id ORDER BY i.id", String.class))
                 .containsExactly("100.00", "100.00");
         assertThat(jdbcTemplate.queryForObject(
-                "SELECT c.full_name FROM orders o JOIN customers c ON c.id = o.customer_id", String.class))
+                "SELECT c.first_name FROM orders o JOIN customers c ON c.id = o.customer_id", String.class))
                 .isEqualTo("Anna");
     }
 

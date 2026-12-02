@@ -74,7 +74,7 @@ class ReviewApiTest extends AbstractIntegrationTest {
     void acceptsReviewWhenLegacyOrderHasNoItems() {
         Long productId = createProduct("Refactoring");
         Long customerId = jdbcTemplate.queryForObject(
-                "INSERT INTO customers (full_name) VALUES ('Anna') RETURNING id", Long.class);
+                "INSERT INTO customers (first_name, last_name) VALUES ('Anna', '') RETURNING id", Long.class);
         jdbcTemplate.update("INSERT INTO orders (customer_id) VALUES (?)", customerId);
 
         postReview(productId, Map.of("authorName", "Anna", "rating", 4));
