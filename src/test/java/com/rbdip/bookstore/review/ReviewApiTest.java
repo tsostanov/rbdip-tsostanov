@@ -6,9 +6,12 @@ import com.rbdip.bookstore.order.CreateOrderRequest;
 import com.rbdip.bookstore.product.Product;
 import com.rbdip.bookstore.product.ProductRepository;
 import com.rbdip.bookstore.reference.AbstractIntegrationTest;
+import jakarta.persistence.EntityManagerFactory;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -20,6 +23,24 @@ class ReviewApiTest extends AbstractIntegrationTest {
 
     @Autowired
     private ReviewRepository reviewRepository;
+
+    @Autowired
+    private EntityManagerFactory entityManagerFactory;
+
+    @Test
+    void storesReviewWithoutReadingOrderHistory() {
+        Long productId = createProduct("Refactoring");
+        var order = new CreateOrderRequest("Anna", "Moscow", null, null, null,
+                List.of(new CreateOrderRequest.Item(productId, 1)));
+        assertThat(restTemplate.postForEntity("/orders", order, Map.class).getStatusCode())
+                .isEqualTo(HttpStatus.CREATED);
+        Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+        statistics.clear();
+
+        postReview(productId, Map.of("authorName", "Anna", "rating", 5));
+
+        assertThat(statistics.getPrepareStatementCount()).isEqualTo(1);
+    }
 
     @Test
     void storesReviewForPurchasedProductAndListsIt() {
